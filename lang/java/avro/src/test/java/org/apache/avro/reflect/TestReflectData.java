@@ -155,4 +155,18 @@ public class TestReflectData {
   void staticInnerClasses() {
     ReflectData.get().getSchema(Meta.class);
   }
+
+  @Test
+  void recursiveSchema() {
+    // reproduce java.lang.StackOverflowError issue
+    Schema schema = ReflectData.get().getSchema(Node.class);
+    assertEquals(1, schema.getFields().size());
+    Schema.Field field = schema.getFields().get(0);
+    assertEquals("parent", field.name());
+    assertEquals(schema, field.schema());
+  }
+
+  static class Node {
+    public Node parent;
+  }
 }
